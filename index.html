@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Теңдеулер - Интерактивті Тест</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- MathJax Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'mathjax_process',
+            }
+        };
+    </script>
+    <!-- MathJax Script -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .mjx-chtml { overflow-x: auto; overflow-y: hidden; }
+        .math-equation { padding: 10px; border-radius: 0.5rem; background-color: #1f2937; border: 1px solid #374151; }
+        /* Custom styles for radio buttons */
+        .option-label {
+            display: block;
+            padding: 0.75rem 1.25rem;
+            border: 1px solid #374151;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            background-color: #374151;
+        }
+        .option-label:hover {
+            background-color: #4b5563;
+            border-color: #6b7280;
+        }
+        input[type="radio"]:checked + .option-label {
+            background-color: #4f46e5;
+            border-color: #6366f1;
+            color: white;
+        }
+        input[type="radio"] {
+            display: none;
+        }
+        /* Feedback styles */
+        .correct-answer {
+            background-color: #166534 !important; /* Green-700 */
+            border-color: #22c55e !important; /* Green-500 */
+            color: white !important;
+        }
+        .incorrect-answer {
+            background-color: #991b1b !important; /* Red-700 */
+            border-color: #ef4444 !important; /* Red-500 */
+            color: white !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen p-4 sm:p-8">
+
+    <header class="text-center mb-10">
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-indigo-400 mb-2">Теңдеулер Бойынша Тест</h1>
+        <p class="text-gray-400 text-xl font-light">30 математикалық есепті шешіп, біліміңізді тексеріңіз</p>
+    </header>
+
+    <main class="max-w-4xl mx-auto">
+        <!-- Results container -->
+        <div id="results-container" class="hidden sticky top-4 z-10 bg-gray-800 border-2 border-indigo-500 p-6 rounded-2xl shadow-lg mb-8 text-center">
+            <h2 class="text-3xl font-bold text-white mb-2">Тест Нәтижесі</h2>
+            <p id="score-text" class="text-2xl text-green-400"></p>
+            <p id="percentage-text" class="text-lg text-gray-300"></p>
+            <button onclick="window.location.reload()" class="mt-4 px-6 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition">
+                Қайта бастау
+            </button>
+        </div>
+
+        <!-- Problems will be rendered here -->
+        <form id="quiz-form" class="space-y-6">
+            <!-- Container for problems -->
+        </form>
+
+        <!-- Submit Button -->
+        <div class="mt-10 text-center">
+            <button type="button" id="submit-btn" onclick="checkAnswers()" class="px-8 py-4 bg-green-600 text-white text-xl font-bold rounded-xl shadow-lg hover:bg-green-700 transition duration-300">
+                Тестті аяқтау және тексеру
+            </button>
+        </div>
+    </main>
+
+    <footer class="text-center mt-12 text-gray-500 text-sm">
+        <p>Дәл математикалық көрсету үшін MathJax көмегімен жасалған.</p>
+    </footer>
+
+    <script>
+        // Data for 30 problems with options and solutions
+        const problemsData = [
+            // Problem 1
+            { id: 1, kazakh_title: "Теңдеуді шешіп, түбірлерінің квадраттарының қосындысын табыңыз:", equation: "-3x^{2}-2x+1=0", correct_answer: "$1\\frac{1}{9}$", options: ["$1\\frac{1}{9}$", "$-\\frac{2}{9}$", "$\\frac{4}{9}$", "$-\\frac{2}{3}$"], solution_steps: ["<b>1. Теңдеуді жеңілдету:</b> $-1$-ге көбейту: $3x^2 + 2x - 1 = 0$.", "<b>2. Виет формулаларын қолдану:</b> $x_1 + x_2 = -b/a = -2/3$ және $x_1 x_2 = c/a = -1/3$.", "<b>3. Квадраттардың қосындысын есептеу:</b> $x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2x_1 x_2$.", "$$x_1^2 + x_2^2 = \\left(-\\frac{2}{3}\\right)^2 - 2\\left(-\\frac{1}{3}\\right) = \\frac{4}{9} + \\frac{2}{3} = \\frac{10}{9} = 1\\frac{1}{9}$$"] },
+            // Problem 2
+            { id: 2, kazakh_title: "$-x^{2}+14x-40=0$ теңдеуінің түбірлері $x_{1}$; $x_{2}$ болса, $x_{1}^{2}+x_{2}^{2}-x_{1}\\cdot x_{2}$ мәнін табыңыз:", equation: "-x^{2}+14x-40=0", correct_answer: "$76$", options: ["$116$", "$76$", "$156$", "$196$"], solution_steps: ["<b>1. Теңдеуді жеңілдету:</b> $x^2 - 14x + 40 = 0$.", "<b>2. Виет формулаларын қолдану:</b> $x_1 + x_2 = 14$ және $x_1 x_2 = 40$.", "<b>3. Өрнекті түрлендіру:</b> $x_{1}^{2}+x_{2}^{2}-x_{1}x_{2} = (x_1 + x_2)^2 - 3x_1 x_2$.", "$$(14)^2 - 3(40) = 196 - 120 = 76$$"] },
+            // Problem 3
+            { id: 3, kazakh_title: "Түбірлері бойынша теңдеу құрастырыңыз:", equation: "x_{1}=\\sqrt{2}, x_{2}=\\sqrt{6}", correct_answer: "$x^{2}-(\\sqrt{2}+\\sqrt{6})x+2\\sqrt{3}=0$", options: ["$x^{2}+(\\sqrt{2}+\\sqrt{6})x+2\\sqrt{3}=0$", "$x^{2}-(\\sqrt{2}+\\sqrt{6})x-2\\sqrt{3}=0$", "$x^{2}-(\\sqrt{2}+\\sqrt{6})x+2\\sqrt{3}=0$", "$x^{2}-(\\sqrt{8})x+2\\sqrt{3}=0$"], solution_steps: ["<b>1. Жалпы форма:</b> $x^2 - (x_1 + x_2)x + x_1 x_2 = 0$.", "<b>2. Қосындысы:</b> $x_1 + x_2 = \\sqrt{2} + \\sqrt{6}$.", "<b>3. Көбейтіндісі:</b> $x_1 x_2 = \\sqrt{2} \\cdot \\sqrt{6} = \\sqrt{12} = 2\\sqrt{3}$.", "<b>4. Теңдеуді құру:</b> $x^2 - (\\sqrt{2} + \\sqrt{6})x + 2\\sqrt{3} = 0$."] },
+            // Problem 4
+            { id: 4, kazakh_title: "$2x^{2}+5x-3=0$ теңдеуінің түбірлері болса, $x_{1}^{2}+x_{2}^{2}$ өрнегінің мәнін табыңыз:", equation: "2x^{2}+5x-3=0", correct_answer: "$9.25$", options: ["$3.25$", "$6.25$", "$9.25$", "$-9.25$"], solution_steps: [ "<b>1. Виет формулаларын қолдану:</b>", "$$x_1 + x_2 = -\\frac{5}{2}$$", "$$x_1 x_2 = -\\frac{3}{2}$$", "<b>2. Квадраттардың қосындысын есептеу:</b> $x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2x_1 x_2$ теңдігін қолдану.", "$$x_1^2 + x_2^2 = \\left(-\\frac{5}{2}\\right)^2 - 2\\left(-\\frac{3}{2}\\right) = \\frac{25}{4} + 3$$", "<b>3. Қорытынды есептеу:</b>", "$$\\frac{25}{4} + \\frac{12}{4} = \\frac{37}{4} = 9.25$$" ] },
+            // Problem 5
+            { id: 5, kazakh_title: "$(2x^{2}-7x+5)^{2}-2(2x^{2}-7x+5)-3=0$ түбірлерінің көбейтіндісін табыңыз:", equation: "(2x^{2}-7x+5)^{2}-2(2x^{2}-7x+5)-3=0", correct_answer: "$3$", options: ["$1.5$", "$3$", "$-1$", "$2.5$"], solution_steps: [ "<b>1. Ауыстыру:</b> $y = 2x^2 - 7x + 5$ деп алайық. Теңдеу $y$-ке қатысты квадрат теңдеуге айналады:", "$$y^2 - 2y - 3 = 0$$", "<b>2. y-ті табу:</b> Квадрат теңдеуді көбейткіштерге жіктеу.", "$$(y-3)(y+1) = 0 \\implies y_1 = 3, y_2 = -1$$", "<b>3. x-ті табу (1-жағдай: y = 3):</b>", "$$2x^2 - 7x + 5 = 3 \\implies 2x^2 - 7x + 2 = 0$$", "Бұл теңдеудің түбірлерінің көбейтіндісі (Виет бойынша) $x_1 x_2 = c/a = 2/2 = 1$.", "<b>4. x-ті табу (2-жағдай: y = -1):</b>", "$$2x^2 - 7x + 5 = -1 \\implies 2x^2 - 7x + 6 = 0$$", "Бұл теңдеудің түбірлерінің көбейтіндісі $x_3 x_4 = c/a = 6/2 = 3$.", "<b>5. Түбірлердің жалпы көбейтіндісі:</b>", "$$\\text{Жалпы көбейтінді} = (x_1 x_2) \\cdot (x_3 x_4) = 1 \\cdot 3 = 3$$" ] },
+            // Problem 6
+            { id: 6, kazakh_title: "$(t+5)^{2}-4(t+5)+3=0$ теңдеуінің шешімін көрсетіңіз:", equation: "(t+5)^{2}-4(t+5)+3=0", correct_answer: "$-4; -2$", options: ["$4; 2$", "$-3; -1$", "$-4; -2$", "$3; 1$"], solution_steps: [ "<b>1. Ауыстыру:</b> $y = t+5$ деп алайық. Теңдеу былай болады:", "$$y^2 - 4y + 3 = 0$$", "<b>2. y-ті табу:</b> Квадрат теңдеуді көбейткіштерге жіктеу.", "$$(y-3)(y-1) = 0 \\implies y_1 = 3, y_2 = 1$$", "<b>3. Ауыстыруды кері орындау (y = 3):</b>", "$$t+5 = 3 \\implies t = 3 - 5 = -2$$", "<b>4. Ауыстыруды кері орындау (y = 1):</b>", "$$t+5 = 1 \\implies t = 1 - 5 = -4$$", "<b>Шешімдері:</b> $\\{-4, -2\\}$" ] },
+            // Problem 7
+            { id: 7, kazakh_title: "Теңдеуді шешіп, түбірлерін көрсетіңіз:", equation: "\\frac{2x-6}{3x-4}+\\frac{3x-4}{2x-6}=\\frac{17}{4}", correct_answer: "$1; 4$", options: ["$2; 3$", "$1; 4$", "$-1; -4$", "$0; 5$"], solution_steps: [ "<b>1. Ауыстыру:</b> $y = \\frac{2x-6}{3x-4}$ деп алайық. Теңдеу былай болады:", "$$y + \\frac{1}{y} = \\frac{17}{4}$$", "<b>2. y-ті табу:</b> Екі жағын $4y$-ке көбейту ($y \\ne 0$).", "$$4y^2 + 4 = 17y \\implies 4y^2 - 17y + 4 = 0$$", "<b>3. y үшін квадрат теңдеуді шешу:</b> $(4y-1)(y-4)=0$.", "$$y_1 = 4, y_2 = \\frac{1}{4}$$", "<b>4. Ауыстыруды кері орындау (y = 4):</b>", "$$\\frac{2x-6}{3x-4}=4 \\implies 2x-6 = 12x-16 \\implies 10 = 10x \\implies x_1 = 1$$", "<b>5. Ауыстыруды кері орындау (y = 1/4):</b>", "$$\\frac{2x-6}{3x-4}=\\frac{1}{4} \\implies 8x-24 = 3x-4 \\implies 5x = 20 \\implies x_2 = 4$$", "<b>Шешімдері:</b> $\\{1, 4\\}$" ] },
+            // Problem 8
+            { id: 8, kazakh_title: "Түбірлерінің қосындысын табыңыз:", equation: "\\frac{x+4}{x-4}+\\frac{x-4}{x+4}=3\\frac{1}{3}", correct_answer: "$0$", options: ["$16$", "$0$", "$-16$", "$1$"], solution_steps: [ "<b>1. Ауыстыру:</b> $y = \\frac{x+4}{x-4}$ деп алайық. Теңдеу $y + \\frac{1}{y} = \\frac{10}{3}$ болады.", "<b>2. y-ті табу:</b> Екі жағын $3y$-ке көбейту.", "$$3y^2 + 3 = 10y \\implies 3y^2 - 10y + 3 = 0$$", "<b>3. y үшін квадрат теңдеуді шешу:</b> $(3y-1)(y-3)=0$.", "$$y_1 = 3, y_2 = \\frac{1}{3}$$", "<b>4. Ауыстыруды кері орындау (y = 3):</b>", "$$\\frac{x+4}{x-4}=3 \\implies x+4 = 3x-12 \\implies 16 = 2x \\implies x_1 = 8$$", "<b>5. Ауыстыруды кері орындау (y = 1/3):</b>", "$$\\frac{x+4}{x-4}=\\frac{1}{3} \\implies 3x+12 = x-4 \\implies 2x = -16 \\implies x_2 = -8$$", "<b>6. Түбірлердің қосындысы:</b> $x_1 + x_2 = 8 + (-8) = 0$." ] },
+            // Problem 9
+            { id: 9, kazakh_title: "Түбірлерінің айырмасының модулін табыңыз:", equation: "\\frac{x^{2}+2x+3}{x}-\\frac{6x}{x^{2}+2x+3}=5", correct_answer: "$2$", options: ["$3$", "$1$", "$2$", "$4$"], solution_steps: [ "<b>1. Ауыстыру:</b> $y = \\frac{x^2+2x+3}{x}$ деп алайық. Теңдеу $y - \\frac{6}{y} = 5$ болады.", "<b>2. y-ті табу:</b> Екі жағын $y$-ке көбейту.", "$$y^2 - 6 = 5y \\implies y^2 - 5y - 6 = 0$$", "<b>3. y үшін квадрат теңдеуді шешу:</b> $(y-6)(y+1)=0$.", "$$y_1 = 6, y_2 = -1$$", "<b>4. Ауыстыруды кері орындау (y = 6):</b>", "$$\\frac{x^2+2x+3}{x}=6 \\implies x^2-4x+3 = 0 \\implies (x-3)(x-1)=0$$", "Түбірлері: $x_a=3, x_b=1$.", "<b>5. Ауыстыруды кері орындау (y = -1):</b>", "$$\\frac{x^2+2x+3}{x}=-1 \\implies x^2+3x+3 = 0$$", "Дискриминант $D = 9 - 12 = -3 < 0$. Нақты түбірлері жоқ.", "<b>6. Түбірлердің айырмасының модулі:</b> $|3 - 1| = 2$." ] },
+            // Problem 10
+            { id: 10, kazakh_title: "Натурал шешім(дер)ін көрсетіңіз:", equation: "x(x-1)(x+1)(x+2)=24", correct_answer: "$2$", options: ["$-3; 2$", "$2$", "$-3$", "$6$"], solution_steps: [ "<b>1. Қайта топтастыру:</b> $[x(x+1)] \\cdot [(x-1)(x+2)] = 24$.", "<b>2. Топтарды ашу:</b> $[x^2+x] \\cdot [x^2+x-2] = 24$.", "<b>3. Ауыстыру:</b> $y = x^2+x$ деп алайық.", "$$y(y-2) = 24 \\implies y^2 - 2y - 24 = 0$$", "<b>4. y-ті табу:</b> $(y-6)(y+4)=0 \implies y_1=6, y_2=-4$.", "<b>5. Ауыстыруды кері орындау (y = 6):</b> $x^2+x = 6 \\implies x^2+x-6 = 0 \\implies (x+3)(x-2)=0$. Түбірлері: $x=-3, x=2$.", "<b>6. Ауыстыруды кері орындау (y = -4):</b> $x^2+x = -4 \\implies x^2+x+4 = 0$. Дискриминант $D < 0$, нақты түбірлері жоқ.", "<b>7. Натурал шешім:</b> Жалғыз натурал шешім $x=2$ болады." ] },
+            // Problem 11
+            { id: 11, kazakh_title: "Теңдеуді шешіңіз:", equation: "\\sqrt[3]{-x}=-3", correct_answer: "$27$", options: ["$-27$", "$9$", "$27$", "$-9$"], solution_steps: [ "<b>1. Екі жағын кубтау:</b>", "$$(\\sqrt[3]{-x})^3 = (-3)^3$$", "$$-x = -27$$", "<b>2. x-ті табу:</b>", "$$x = 27$$" ] },
+            // Problem 12
+            { id: 12, kazakh_title: "Барлық мәндерін табыңыз:", equation: "(25-x^{2})\\sqrt{2-x}=0", correct_answer: "$-5; 2$", options: ["$5; -5; 2$", "$5; 2$", "$-5; 2$", "$-5$"], solution_steps: [ "<b>1. Анықтау аймағы:</b> $2-x \\ge 0 \\implies x \\le 2$.", "<b>2. Нөлге тең болатын көбейткіштерді табу:</b>", "$$25-x^2 = 0 \\implies x^2 = 25 \\implies x = \\pm 5$$", "$$\\sqrt{2-x} = 0 \\implies 2-x = 0 \\implies x = 2$$", "<b>3. Шешімдерді анықтау аймағымен ($x \\le 2$) салыстыру:</b>", "$x=5$ жарамайды. $x=-5$ жарайды. $x=2$ жарайды.", "<b>Шешімдері:</b> $\\{-5, 2\\}$." ] },
+            // Problem 13
+            { id: 13, kazakh_title: "Шешім(дер)ін көрсетіңіз:", equation: "\\sqrt{x^{2}-2}=\\sqrt{x}", correct_answer: "$2$", options: ["$2; -1$", "$-1$", "$2$", "$\\emptyset$"], solution_steps: [ "<b>1. Анықтау аймағы:</b> $x^2-2 \\ge 0$ және $x \\ge 0$. Жалпы анықтау аймағы: $x \\ge \\sqrt{2}$.", "<b>2. Екі жағын квадраттау:</b> $x^2 - 2 = x$.", "<b>3. Квадрат теңдеуді шешу:</b> $x^2 - x - 2 = 0 \\implies (x-2)(x+1) = 0$. Түбірлері: $x_1=2, x_2=-1$.", "<b>4. Шешімдерді анықтау аймағымен ($x \\ge \\sqrt{2}$) салыстыру:</b>", "$x=2$ жарайды. $x=-1$ жарамайды.", "<b>Шешімі:</b> $x=2$." ] },
+            // Problem 14
+            { id: 14, kazakh_title: "Шешімін көрсетіңіз:", equation: "\\sqrt{2x-3}+\\sqrt{x-2}=0", correct_answer: "$\\emptyset$", options: ["$1.5$", "$2$", "$\\emptyset$", "$2.5$"], solution_steps: [ "<b>1. Теңдеуді талдау:</b> Екі теріс емес квадрат түбірдің қосындысы тек екеуі де бір уақытта нөлге тең болғанда ғана нөлге тең болады.", "$$\\sqrt{2x-3} = 0 \\implies 2x-3 = 0 \\implies x = 1.5$$", "$$\\sqrt{x-2} = 0 \\implies x-2 = 0 \\implies x = 2$$", "<b>2. Қорытынды:</b> Екі мүшені де нөлге тең ететін бірдей $x$ мәні жоқ. Сондықтан шешімі жоқ.", "<b>Шешімі:</b> $\\emptyset$" ] },
+            // Problem 15
+            { id: 15, kazakh_title: "Шешім(дер)ін көрсетіңіз:", equation: "\\sqrt{4-x}-\\sqrt{5+x}=3", correct_answer: "$-5$", options: ["$4$", "$-5$", "$4; -5$", "$\\emptyset$"], solution_steps: [ "<b>1. Анықтау аймағы:</b> $4-x \\ge 0 \\implies x \\le 4$ және $5+x \\ge 0 \\implies x \\ge -5$. Жалпы анықтау аймағы: $[-5, 4]$.", "<b>2. Бір радикалды оқшаулау:</b> $\\sqrt{4-x} = 3 + \\sqrt{5+x}$.", "<b>3. Екі жағын квадраттау:</b> $4-x = 9 + 6\\sqrt{5+x} + (5+x)$.", "<b>4. Қалған радикалды оқшаулау:</b> $-10 - 2x = 6\\sqrt{5+x} \\implies -5 - x = 3\\sqrt{5+x}$.", "<b>5. Қосымша шарт:</b> $-5 - x \\ge 0 \\implies x \\le -5$.", "<b>6. Жалпы шарт:</b> $[-5, 4]$ және $x \\le -5$ шарттарын қанағаттандыратын жалғыз мән $x=-5$.", "<b>7. Тексеру:</b> $\\sqrt{4-(-5)} - \\sqrt{5+(-5)} = \\sqrt{9} - 0 = 3$. Дұрыс.", "<b>Шешімі:</b> $x=-5$." ] },
+            // Problem 16
+            { id: 16, kazakh_title: "Шешім(дер)ін көрсетіңіз:", equation: "\\sqrt{x-2}=4-x", correct_answer: "$3$", options: ["$3; 6$", "$6$", "$3$", "$\\emptyset$"], solution_steps: [ "<b>1. Анықтау аймағы мен шарты:</b> $x-2 \\ge 0 \\implies x \\ge 2$ және $4-x \\ge 0 \\implies x \\le 4$. Жалпы анықтау аймағы: $[2, 4]$.", "<b>2. Екі жағын квадраттау:</b> $x-2 = (4-x)^2 = 16 - 8x + x^2$.", "<b>3. Квадрат теңдеуді шешу:</b> $x^2 - 9x + 18 = 0 \\implies (x-3)(x-6) = 0$. Түбірлері: $x_1=3, x_2=6$.", "<b>4. Шешімдерді анықтау аймағымен ($[2, 4]$) салыстыру:</b>", "$x=3$ жарайды. $x=6$ жарамайды.", "<b>Шешімі:</b> $x=3$." ] },
+            // Problem 17
+            { id: 17, kazakh_title: "Түбірлерін анықтаңыз:", equation: "\\sqrt{x+4}=-2", correct_answer: "$\\emptyset$", options: ["$0$", "$-8$", "$\\emptyset$", "$-4$"], solution_steps: [ "<b>1. Өрнекті талдау:</b> Квадрат түбірдің мәні (анықтама бойынша) теріс емес болуы керек.", "$$\\sqrt{x+4} \\ge 0$$", "<b>2. Қорытынды:</b> Теріс емес сан теріс санға ($-2$) тең бола алмайды.", "<b>Шешімі:</b> $\\emptyset$" ] },
+            // Problem 18
+            { id: 18, kazakh_title: "Натурал шешім(дер)ін табыңыз:", equation: "x^{2}-x+9+\\sqrt{x^{2}-x+9}=12", correct_answer: "$1$", options: ["$0; 1$", "$0$", "$1$", "$-2; 3$"], solution_steps: [ "<b>1. Ауыстыру:</b> $y = \\sqrt{x^2-x+9}$ ($y \\ge 0$). Теңдеу $y^2 + y = 12$ болады.", "<b>2. y-ті табу:</b> $y^2 + y - 12 = 0 \\implies (y+4)(y-3) = 0$. Түбірлері: $y_1=3, y_2=-4$. $y \ge 0$ болғандықтан, тек $y=3$ жарайды.", "<b>3. Ауыстыруды кері орындау:</b> $\\sqrt{x^2-x+9} = 3$.", "<b>4. Екі жағын квадраттау:</b> $x^2-x+9 = 9 \\implies x^2-x = 0$.", "<b>5. x-ті табу:</b> $x(x-1) = 0 \\implies x_1=0, x_2=1$.", "<b>6. Натурал шешім:</b> Жалғыз натурал шешім $x=1$." ] },
+            // Problem 19
+            { id: 19, kazakh_title: "Теңдеуді шешіңіз:", equation: "|2|x|-6|=0", correct_answer: "$\\pm 3$", options: ["$3$", "$-3$", "$\\pm 3$", "$\\pm 6$"], solution_steps: [ "<b>1. Сыртқы модульді ашу:</b> Егер $|A|=0$ болса, онда $A=0$.", "$$2|x| - 6 = 0$$", "<b>2. Ішкі модульді оқшаулау:</b>", "$$2|x| = 6 \\implies |x| = 3$$", "<b>3. x-ті табу:</b>", "$$x = \\pm 3$$" ] },
+            // Problem 20
+            { id: 20, kazakh_title: "Шешімдерінің қосындысын табыңыз:", equation: "||4x+2|-4|=7", correct_answer: "$-1$", options: ["$1$", "$-1$", "$5.5$", "$-2$"], solution_steps: [ "<b>1. Сыртқы модульді ашу:</b>", "$$\\text{1-жағдай: } |4x+2| - 4 = 7 \\implies |4x+2| = 11$$", "$$\\text{2-жағдай: } |4x+2| - 4 = -7 \\implies |4x+2| = -3$$", "<b>2. 2-жағдайды талдау:</b> $|4x+2| = -3$ шешімі жоқ, себебі модуль теріс бола алмайды.", "<b>3. 1-жағдайды шешу ($|4x+2| = 11$):</b>", "$$4x+2 = 11 \\implies 4x = 9 \\implies x_1 = \\frac{9}{4}$$", "$$4x+2 = -11 \\implies 4x = -13 \\implies x_2 = -\\frac{13}{4}$$", "<b>4. Шешімдердің қосындысы:</b>", "$$x_1 + x_2 = \\frac{9}{4} - \\frac{13}{4} = -\\frac{4}{4} = -1$$" ] },
+            // Problem 21
+            { id: 21, kazakh_title: "Шешім(дер)ін көрсетіңіз:", equation: "|x^{2}-3x+2|=-2", correct_answer: "$\\emptyset$", options: ["$1; 2$", "$\\emptyset$", "$0; 3$", "$-1$"], solution_steps: [ "<b>1. Өрнекті талдау:</b> Абсолют мән (анықтама бойынша) теріс емес болуы керек.", "$$|x^2-3x+2| \\ge 0$$", "<b>2. Қорытынды:</b> Теріс емес сан теріс санға ($-2$) тең бола алмайды.", "<b>Шешімі:</b> $\\emptyset$" ] },
+            // Problem 22
+            { id: 22, kazakh_title: "Шешімдерінің квадраттарының қосындысын табыңыз:", equation: "|2x-3|=|x-3|", correct_answer: "$4$", options: ["$9$", "$4$", "$13$", "$0$"], solution_steps: [ "<b>1. Екі жағын квадраттау:</b>", "$$(2x-3)^2 = (x-3)^2$$", "$$4x^2 - 12x + 9 = x^2 - 6x + 9$$", "<b>2. Квадрат теңдеуді шешу:</b>", "$$3x^2 - 6x = 0 \\implies 3x(x-2) = 0$$", "Түбірлері: $x_1 = 0, x_2 = 2$.", "<b>3. Квадраттардың қосындысы:</b>", "$$x_1^2 + x_2^2 = 0^2 + 2^2 = 4$$" ] },
+            // Problem 23
+            { id: 23, kazakh_title: "$^*$Теңдеуін шешіңіз:", equation: "\\frac{7}{(x^{2}+x+1)^{2}}-\\frac{8}{x^{2}+x+1}+1=0", correct_answer: "$-3; -1; 0; 2$", options: ["$1; 7$", "$-1; 0$", "$-3; -1; 0; 2$", "$\\emptyset$"], solution_steps: [ "<b>1. Ауыстыру:</b> $y = \\frac{1}{x^2+x+1}$ деп алайық. Теңдеу $7y^2 - 8y + 1 = 0$ болады.", "<b>2. y-ті табу:</b> $(7y-1)(y-1)=0$. Түбірлері: $y_1=1, y_2=1/7$.", "<b>3. Ауыстыруды кері орындау (y = 1):</b> $\\frac{1}{x^2+x+1} = 1 \\implies x^2+x = 0 \\implies x(x+1)=0$. Түбірлері: $x=0, x=-1$.", "<b>4. Ауыстыруды кері орындау (y = 1/7):</b> $\\frac{1}{x^2+x+1} = \\frac{1}{7} \\implies x^2+x-6 = 0 \\implies (x+3)(x-2)=0$. Түбірлері: $x=-3, x=2$.", "<b>Шешімдері:</b> $\\{-3, -1, 0, 2\\}$." ] },
+            // Problem 24
+            { id: 24, kazakh_title: "$^*$Теңдеуінің шешім(дер)ін анықтаңыз:", equation: "(2x+1)^{2}+3(2x+1)(3x-4)-4(3x-4)^{2}=0", correct_answer: "$5; \\frac{15}{14}$", options: ["$5; -\\frac{4}{3}$", "$-1; 4$", "$5; \\frac{15}{14}$", "$1; -4$"], solution_steps: [ "<b>1. Біртекті теңдеу:</b> Теңдеуді $(3x-4)^2$-қа бөлу ($3x-4 \\ne 0$). $y = \\frac{2x+1}{3x-4}$ деп алайық.", "$$y^2 + 3y - 4 = 0$$", "<b>2. y-ті табу:</b> $(y+4)(y-1)=0$. Түбірлері: $y_1=1, y_2=-4$.", "<b>3. Ауыстыруды кері орындау (y = 1):</b> $\\frac{2x+1}{3x-4}=1 \\implies 2x+1 = 3x-4 \\implies x_1 = 5$.", "<b>4. Ауыстыруды кері орындау (y = -4):</b> $\\frac{2x+1}{3x-4}=-4 \\implies 2x+1 = -12x+16 \\implies 14x = 15 \\implies x_2 = \\frac{15}{14}$.", "<b>Шешімдері:</b> $\\left\\{5, \\frac{15}{14}\\right\\}$." ] },
+            // Problem 25
+            { id: 25, kazakh_title: "$^*$Теңдеуін шешіңіз:", equation: "\\sqrt{x+75}-\\sqrt{x+10}=\\sqrt{2x+13}", correct_answer: "$6$", options: ["$-91$", "$6$", "$6; -91$", "$\\emptyset$"], solution_steps: [ "<b>1. Анықтау аймағы:</b> $x \\ge -6.5$.", "<b>2. Бір радикалды оқшаулау:</b> $\\sqrt{x+75} = \\sqrt{2x+13} + \\sqrt{x+10}$.", "<b>3. Екі жағын квадраттау:</b> $x+75 = (2x+13) + (x+10) + 2\\sqrt{(2x+13)(x+10)}$.", "<b>4. Радикалды оқшаулау:</b> $52 - 2x = 2\\sqrt{...} \\implies 26 - x = \\sqrt{2x^2 + 33x + 130}$.", "<b>5. Қосымша шарт:</b> $26-x \\ge 0 \\implies x \\le 26$. Жалпы анықтау аймағы: $[-6.5, 26]$.", "<b>6. Қайтадан квадраттау:</b> $(26-x)^2 = 2x^2 + 33x + 130 \implies 676 - 52x + x^2 = 2x^2 + 33x + 130$.", "<b>7. Квадрат теңдеуді шешу:</b> $x^2 + 85x - 546 = 0$. $x = \\frac{-85 \\pm 97}{2}$. Түбірлері: $x_1=6, x_2=-91$.", "<b>8. Шешімдерді тексеру:</b> $x=6$ жарайды. $x=-91$ жарамайды.", "<b>Шешімі:</b> $x=6$." ] },
+            // Problem 26
+            { id: 26, kazakh_title: "$^*$Теңдеуінің шешімін көрсетіңіз:", equation: "\\frac{3x-1}{\\sqrt{x+1}}=\\sqrt{x+13}", correct_answer: "$3$", options: ["$3; -0.5$", "$-0.5$", "$3$", "$\\emptyset$"], solution_steps: [ "<b>1. Анықтау аймағы мен шарты:</b> $x+1 > 0 \\implies x > -1$ және $3x-1 \\ge 0 \\implies x \\ge 1/3$. Жалпы анықтау аймағы: $x \\ge 1/3$.", "<b>2. Бөлімнен құтылу:</b> $3x-1 = \\sqrt{(x+1)(x+13)} = \\sqrt{x^2 + 14x + 13}$.", "<b>3. Екі жағын квадраттау:</b> $(3x-1)^2 = x^2 + 14x + 13$.", "$$9x^2 - 6x + 1 = x^2 + 14x + 13$$", "<b>4. Квадрат теңдеуді шешу:</b> $8x^2 - 20x - 12 = 0 \\implies 2x^2 - 5x - 3 = 0$.", "$(2x+1)(x-3) = 0$. Түбірлері: $x_1 = 3, x_2 = -1/2$.", "<b>5. Шешімдерді тексеру:</b> $x=3$ жарайды. $x=-1/2$ жарамайды.", "<b>Шешімі:</b> $x=3$." ] },
+            // Problem 27
+            { id: 27, kazakh_title: "$^*$Теңдеуінің шешімдерін көрсетіңіз:", equation: "\\frac{1}{x-4}+\\frac{1}{x-5}=\\frac{1}{x-8}+\\frac{1}{x-1}", correct_answer: "$4.5$", options: ["$9$", "$4.5$", "$0$", "$-4.5$"], solution_steps: [ "<b>1. Бөлшектерді біріктіру:</b>", "$$\\frac{2x-9}{x^2 - 9x + 20} = \\frac{2x-9}{x^2 - 9x + 8}$$", "<b>2. Нөлге теңеу:</b> $(2x-9) \\left( \\frac{1}{x^2 - 9x + 20} - \\frac{1}{x^2 - 9x + 8} \\right) = 0$.", "<b>3. 1-жағдай:</b> $2x-9 = 0 \\implies x = 4.5$.", "<b>4. 2-жағдай:</b> $\\frac{1}{...} - \\frac{1}{...} = 0 \\implies x^2 - 9x + 20 = x^2 - 9x + 8 \\implies 20=8$. Бұл мүмкін емес.", "<b>Шешімі:</b> $x=4.5$." ] },
+            // Problem 28
+            { id: 28, kazakh_title: "$^*$Теңдеуін шешіңіз:", equation: "y^{3}+y^{2}-10y+8=0", correct_answer: "$-4; 1; 2$", options: ["$1; 2; 4$", "$-4; 1; 2$", "$1; 8$", "$-2; -1; 4$"], solution_steps: [ "<b>1. Түбірді тексеру арқылы табу:</b> $y=1$ мәнін қойсақ, $1+1-10+8=0$. Демек, $(y-1)$ көбейткіш болады.", "<b>2. Көпмүшені бөлу:</b> $(y^3+y^2-10y+8) / (y-1) = y^2 + 2y - 8$.", "<b>3. Квадраттық көбейткіштерге жіктеу:</b>", "$$y^2 + 2y - 8 = 0 \\implies (y+4)(y-2) = 0$$", "Түбірлері: $y = -4, y = 2$.", "<b>Шешімдері:</b> $\\{-4, 1, 2\\}$." ] },
+            // Problem 29
+            { id: 29, kazakh_title: "$^*$Теңдеуін шешіңіз:", equation: "\\frac{(2-x)(2+x)(3x+5)}{4-x^{2}}=0", correct_answer: "$-\\frac{5}{3}$", options: ["$2; -2; -\\frac{5}{3}$", "$2; -2$", "$\\emptyset$", "$-\\frac{5}{3}$"], solution_steps: [ "<b>1. Бөлімді ықшамдау:</b> $4-x^2 = (2-x)(2+x)$.", "<b>2. Шектеуді анықтау:</b> Бөлім нөлге тең болмауы керек, сондықтан $4-x^2 \\ne 0 \implies x \\ne 2$ және $x \\ne -2$.", "<b>3. Теңдеуді ықшамдау:</b> Ортақ көбейткіштерді қысқарту.", "$$3x+5 = 0$$", "<b>4. Шешімін табу:</b> $3x = -5 \\implies x = -5/3$. Бұл шешім шектеулерге сәйкес келеді.", "<b>Шешімі:</b> $x = -5/3$." ] },
+            // Problem 30
+            { id: 30, kazakh_title: "$^*$Теңдеуін шешіңіз:", equation: "x+\\sqrt{x-1}=7", correct_answer: "$5$", options: ["$5; 10$", "$10$", "$5$", "$\\emptyset$"], solution_steps: [ "<b>1. Радикалды оқшаулау:</b> $\\sqrt{x-1} = 7-x$.", "<b>2. Анықтау аймағы мен шарты:</b> $x-1 \\ge 0 \\implies x \\ge 1$ және $7-x \\ge 0 \\implies x \\le 7$. Жалпы анықтау аймағы: $[1, 7]$.", "<b>3. Екі жағын квадраттау:</b> $x-1 = (7-x)^2 = 49 - 14x + x^2$.", "<b>4. Квадрат теңдеуді шешу:</b> $x^2 - 15x + 50 = 0 \\implies (x-5)(x-10) = 0$. Түбірлері: $x_1=5, x_2=10$.", "<b>5. Шешімдерді анықтау аймағымен ($[1, 7]$) салыстыру:</b>", "$x=5$ жарайды. $x=10$ жарамайды.", "<b>Шешімі:</b> $x=5$." ] }
+        ];
+
+        // Function to shuffle options array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function renderProblems() {
+            const container = document.getElementById('quiz-form');
+            container.innerHTML = problemsData.map(problem => {
+                shuffleArray(problem.options); // Shuffle options for variety
+                const optionsHtml = problem.options.map((option, index) => `
+                    <div>
+                        <input type="radio" name="problem-${problem.id}" id="option-${problem.id}-${index}" value="${option}">
+                        <label for="option-${problem.id}-${index}" class="option-label">
+                            ${option}
+                        </label>
+                    </div>
+                `).join('');
+
+                return `
+                    <div id="problem-card-${problem.id}" class="bg-gray-800 p-5 rounded-xl shadow-lg border border-gray-700">
+                        <div class="flex items-start justify-between mb-4">
+                            <h2 class="text-xl font-semibold text-indigo-400 mr-4">№${problem.id}</h2>
+                            <p class="text-md font-medium text-gray-300 text-right">${problem.kazakh_title}</p>
+                        </div>
+                        
+                        <div class="text-2xl font-mono math-equation p-4 mb-5">
+                            $$${problem.equation}$$
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${optionsHtml}
+                        </div>
+
+                        <!-- Solution Content (hidden by default) -->
+                        <div id="solution-${problem.id}" class="solution-content mt-6 hidden bg-gray-700 p-4 rounded-lg border-l-4 border-green-500">
+                            <h3 class="text-lg font-semibold text-green-300 mb-3 border-b border-gray-600 pb-2">Қадамдық шешімі:</h3>
+                            <div class="space-y-3 text-gray-200">
+                                ${problem.solution_steps.map(step => `<p>${step}</p>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function checkAnswers() {
+            const form = document.getElementById('quiz-form');
+            const formData = new FormData(form);
+            let score = 0;
+
+            problemsData.forEach(problem => {
+                const userAnswer = formData.get(`problem-${problem.id}`);
+                const problemOptions = problem.options;
+                
+                // Disable all radio buttons for this question
+                const radioButtons = document.querySelectorAll(`input[name="problem-${problem.id}"]`);
+                radioButtons.forEach(radio => radio.disabled = true);
+                
+                if (userAnswer) {
+                    const selectedLabel = document.querySelector(`label[for="${[...radioButtons].find(r => r.value === userAnswer).id}"]`);
+                    
+                    if (userAnswer === problem.correct_answer) {
+                        score++;
+                        selectedLabel.classList.add('correct-answer');
+                    } else {
+                        selectedLabel.classList.add('incorrect-answer');
+                        // Also highlight the correct answer
+                        const correctLabel = document.querySelector(`label[for="${[...radioButtons].find(r => r.value === problem.correct_answer).id}"]`);
+                        if(correctLabel) correctLabel.classList.add('correct-answer');
+                    }
+                } else {
+                    // If user didn't answer, just highlight the correct one
+                    const correctLabel = document.querySelector(`label[for="${[...radioButtons].find(r => r.value === problem.correct_answer).id}"]`);
+                    if(correctLabel) correctLabel.classList.add('correct-answer');
+                }
+
+                // Show solution
+                const solutionDiv = document.getElementById(`solution-${problem.id}`);
+                solutionDiv.classList.remove('hidden');
+            });
+
+            // Display results
+            const totalQuestions = problemsData.length;
+            const percentage = ((score / totalQuestions) * 100).toFixed(1);
+            
+            document.getElementById('score-text').textContent = `Дұрыс жауаптар: ${score} / ${totalQuestions}`;
+            document.getElementById('percentage-text').textContent = `Сіздің үлгеріміңіз: ${percentage}%`;
+            
+            const resultsContainer = document.getElementById('results-container');
+            resultsContainer.classList.remove('hidden');
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+
+            // Hide submit button
+            document.getElementById('submit-btn').style.display = 'none';
+
+            // Re-render MathJax for the solutions
+            if (window.MathJax) {
+                MathJax.typesetPromise().catch((err) => console.error("MathJax typesetting error:", err));
+            }
+        }
+
+        // Initial render on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProblems();
+            if (window.MathJax && window.MathJax.startup) {
+                window.MathJax.startup.promise.then(() => {
+                    MathJax.typesetPromise();
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>
+
